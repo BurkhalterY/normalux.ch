@@ -27,7 +27,7 @@ function check_active($p1 = '', $p2 = '', $p3 = '1'){
 		<li><a <?=check_active('gallery', 'index', '7')?'class="active gray"':''?> href="<?=base_url('gallery/index/7')?>"><?=$this->lang->line('gallery')?></a></li>
 		<br>
 		<?php if(isset($_SESSION['logged_in']) && $_SESSION['logged_in'] == true){ ?>
-			<li><a <?=check_active('user', 'logout')?'class="active blue"':''?> href="<?=base_url('user/logout')?>"><?=$this->lang->line('logout')?></a></li>
+			<li><a <?=check_active('user', 'logout')?'class="active blue"':''?> href="<?=base_url('user/logout')?>" data-post><?=$this->lang->line('logout')?></a></li>
 		<?php } else { ?>
 			<li><a <?=check_active('user', 'login')?'class="active blue"':''?> href="<?=base_url('user/login')?>"><?=$this->lang->line('login')?></a></li>
 		<?php } ?>

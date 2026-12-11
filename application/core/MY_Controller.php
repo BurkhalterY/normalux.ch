@@ -64,6 +64,34 @@ class MY_Controller extends CI_Controller
 
 
 	/**
+	* Stop unless the request is a POST (CSRF is only checked on POST).
+	*/
+	protected function require_post()
+	{
+		if ($this->input->method() !== 'post') {
+			show_error('Method Not Allowed', 405);
+		}
+	}
+
+	/**
+	* Redirect to the referring page if it belongs to this site,
+	* otherwise to $fallback (avoids open redirects through Referer).
+	*/
+	protected function redirect_back($fallback = '')
+	{
+		$referer = $this->input->server('HTTP_REFERER');
+		if (is_string($referer)) {
+			$ref_host = parse_url($referer, PHP_URL_HOST);
+			$own_host = parse_url(base_url(), PHP_URL_HOST) ?: parse_url('http://'.$this->input->server('HTTP_HOST'), PHP_URL_HOST);
+			if ($ref_host !== NULL && $ref_host !== FALSE && strcasecmp($ref_host, (string)$own_host) === 0) {
+				redirect($referer);
+				return;
+			}
+		}
+		redirect($fallback);
+	}
+
+	/**
 	* Display the view, adding header, footer and any other common view part
 	*
 	* @param  $view_parts : single view or array of view parts to display

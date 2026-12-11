@@ -79,6 +79,7 @@ $lang['new_password']					= 'New Password:';
 $lang['confirm']						= 'Confirm';
 $lang['msg_complete_all_fields']		= 'Please complete each field.';
 $lang['msg_auth_error']					= 'Authentification error';
+$lang['msg_too_many_attempts']			= 'Too many failed attempts, please try again in 15 minutes';
 $lang['msg_invalid_pseudo']				= 'This pseudo is invalid...';
 $lang['msg_used_pseudo']				= 'This pseudo is already used...';
 $lang['msg_passwords_mismatch']			= 'Passwords do not match.';

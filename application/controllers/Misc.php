@@ -15,7 +15,7 @@ class Misc extends MY_Controller {
 		$languages = array('en' => 'english', 'fr' => 'french');
 		if(array_key_exists($code, $languages))
 			$this->session->set_userdata('lang', $languages[$code]);
-		redirect($_SERVER['HTTP_REFERER']);
+		$this->redirect_back();
 	}
 
 	public function error($error = 404) {
