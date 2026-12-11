@@ -37,6 +37,7 @@
 	<?php } ?>-->
 
 	<form action="<?=base_url('play/post/'.$mode.'/'.$id)?>" method="post" id="form">
+		<input type="hidden" name="<?=$this->security->get_csrf_token_name()?>" value="<?=$this->security->get_csrf_hash()?>">
 		<input type="hidden" name="image" id="image">
 		<input type="hidden" name="json" id="json">
 		<input type="button" id="save" class="button button-pink" value="<?=$this->lang->line('save')?>" onclick="finishAndSend()" <?=$mode<>INFINITY_MODE?'style="display: none;"':''?>>

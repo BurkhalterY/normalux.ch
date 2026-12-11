@@ -22,10 +22,13 @@ cp config.php.sample config.php
 cp database.php.sample database.php
 ```
 
-- Edit `database.php` with your MySQL credentials.
+- Edit `database.php` with your MySQL credentials. In production, use a dedicated MySQL user with access to this database only (not `root`).
+- Make sure `application/cache/` and `medias/` are writable by the web server (the login rate limiter stores its counters in `application/cache/`).
 - Manually create the database and import `database/normalux.sql` into it.
 
-You can use an all-in-one solution such as XAMPP or UwAmp to run this project. Alternatively, you can use the following command in the repository root: `php -S 0.0.0.0:8000`.
+You can use an all-in-one solution such as XAMPP or UwAmp to run this project. Alternatively, for local development only, you can use the following command in the repository root: `php -S 127.0.0.1:8000`.
+
+> **Warning:** PHP's built-in server ignores `.htaccess`, so every file in the repository (SQL dump, logs, config...) can be downloaded through it. Never expose it to a network or use it in production; use Apache (with `AllowOverride All`) or an equivalent nginx configuration instead.
 
 ## Built With
 

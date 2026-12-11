@@ -7,15 +7,28 @@ class User extends MY_Controller {
 		$this->load->model(array('user_model', 'drawing_model'));
 	}
 
+	const MAX_LOGIN_ATTEMPTS = 10;
+	const LOGIN_LOCKOUT_SECONDS = 900; // 15 minutes
+
 	public function login() {
 		$output['title'] = $this->lang->line('login');
 
 		if(isset($_POST['login'])){
-			if(empty($_POST['pseudo']) || empty($_POST['password'])){
+			$this->load->driver('cache', array('adapter' => 'file', 'backup' => 'dummy'));
+			$attempts_key = 'login_fail_'.md5($this->input->ip_address());
+			$attempts = (int)$this->cache->get($attempts_key);
+
+			if($attempts >= self::MAX_LOGIN_ATTEMPTS){
+				$output['message'] = $this->lang->line('msg_too_many_attempts');
+			} else if(empty($_POST['pseudo']) || empty($_POST['password'])){
 				$output['message'] = $this->lang->line('msg_complete_all_fields');
 			} else if(!$this->user_model->check_password($_POST['pseudo'], $_POST['password'])){
+				$this->cache->save($attempts_key, $attempts + 1, self::LOGIN_LOCKOUT_SECONDS);
 				$output['message'] = $this->lang->line('msg_auth_error');
 			} else {
+				$this->cache->delete($attempts_key);
+				// New session id on privilege change (prevents session fixation)
+				$this->session->sess_regenerate(TRUE);
 				$user = $this->user_model->with('user_type')->get_by('pseudo', $_POST['pseudo']);
 				$_SESSION['user_id']	= $user->id;
 				$_SESSION['username']	= $user->pseudo;
@@ -64,6 +77,7 @@ class User extends MY_Controller {
 	}
 
 	public function logout() {
+		$this->require_post();
 		session_destroy();
 		redirect('user/login');
 	}

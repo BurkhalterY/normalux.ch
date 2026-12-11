@@ -8,7 +8,7 @@
 					<th><?=$this->lang->line('mode')?></th>
 					<td><a href="<?=base_url('play/index/'.$drawing->type)?>"><?=$drawing->mode?></a></td>
 					<td rowspan="5" style="text-align: right; font-size: 300%;">
-						<a href="<?=base_url('gallery/like/'.$drawing->id)?>">👍</a>
+						<a href="<?=base_url('gallery/like/'.$drawing->id)?>" data-post>👍</a>
 					</td>
 					<td rowspan="5" style="text-align: center; font-size: 250%;"><?=$likes?></td>
 				</tr>
@@ -58,8 +58,8 @@
 					<?php if(!$comment->deleted){ ?><a href="javascript:deleteComment(<?=$comment->id?>)" class="text-red"><?=$this->lang->line('delete')?></a><?php }
 										else { ?><a href="javascript:undeleteComment(<?=$comment->id?>)" class="text-green"><?=$this->lang->line('undelete')?></a><?php } ?>
 				<?php } ?>
-				<h3><?=$comment->pseudo?></h3>
-				<p><?=$comment->message?></p>
+				<h3><?=html_escape($comment->pseudo)?></h3>
+				<p><?=html_escape($comment->message)?></p>
 			</div>
 		<?php } ?>
 
@@ -80,25 +80,25 @@
 		function deleteDrawing(id) {
 			var r = confirm("<?=$this->lang->line('delete_drawing')?>");
 			if (r == true) {
-				window.location.href = "<?=base_url('modo/drawing/')?>"+id;
+				postTo("<?=base_url('modo/drawing/')?>"+id);
 			}
 		}
 		function undeleteDrawing(id) {
 			var r = confirm("<?=$this->lang->line('undelete_drawing')?>");
 			if (r == true) {
-				window.location.href = "<?=base_url('modo/drawing/')?>"+id+"/0";
+				postTo("<?=base_url('modo/drawing/')?>"+id+"/0");
 			}
 		}
 		function deleteComment(id) {
 			var r = confirm("<?=$this->lang->line('delete_comment')?>");
 			if (r == true) {
-				window.location.href = "<?=base_url('modo/comment/')?>"+id;
+				postTo("<?=base_url('modo/comment/')?>"+id);
 			}
 		}
 		function undeleteComment(id) {
 			var r = confirm("<?=$this->lang->line('undelete_comment')?>");
 			if (r == true) {
-				window.location.href = "<?=base_url('modo/comment/')?>"+id+"/0";
+				postTo("<?=base_url('modo/comment/')?>"+id+"/0");
 			}
 		}
 	</script>

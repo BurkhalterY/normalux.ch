@@ -10,15 +10,19 @@ class Modo extends MY_Controller {
 	}
 
 	public function drawing($id, $deleted=TRUE) {
-		$req = array('deleted' => $deleted);
+		$this->require_post();
+		$req = array('deleted' => (bool)$deleted);
+		$id = (int)$id;
 		$this->drawing_model->update($id, $req);
-		redirect($_SERVER['HTTP_REFERER']);
+		$this->redirect_back('gallery/details/'.$id);
 	}
 
 	public function comment($id, $deleted=TRUE) {
-		$req = array('deleted' => $deleted);
+		$this->require_post();
+		$req = array('deleted' => (bool)$deleted);
+		$id = (int)$id;
 		$this->comment_model->update($id, $req);
-		redirect($_SERVER['HTTP_REFERER']);
+		$this->redirect_back('gallery');
 	}
 
 }
