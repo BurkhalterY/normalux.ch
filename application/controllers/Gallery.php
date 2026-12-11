@@ -64,6 +64,7 @@ class Gallery extends MY_Controller {
 	public function like($id){
 		$this->require_post();
 		$id = (int)$id;
+		if(is_null($this->drawing_model->with_deleted()->get($id))){ redirect('misc/error/404'); return; }
 		$where = array('ip' => $_SERVER['REMOTE_ADDR'], 'fk_drawing' => $id);
 		if($this->vote_model->count_by($where) == 0){
 			$req = array(
@@ -80,6 +81,7 @@ class Gallery extends MY_Controller {
 	public function comment($id){
 		$this->require_post();
 		$id = (int)$id;
+		if(is_null($this->drawing_model->with_deleted()->get($id))){ redirect('misc/error/404'); return; }
 		if(!empty($_POST['pseudo']) && !empty($_POST['message'])) {
 			$_SESSION['pseudo'] = htmlspecialchars($_POST['pseudo']);
 			$req = array(

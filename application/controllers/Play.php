@@ -33,18 +33,19 @@ class Play extends MY_Controller {
 			$output['title'] = $this->lang->line('draw');
 			$output['mode'] = $mode;
 			if($mode == INFINITY_MODE){
-				$output['picture'] = $this->picture_model->get($_POST['model']);
+				$output['picture'] = $this->picture_model->get((int)$this->input->post('model'));
 			} else if(isset($_SESSION['picture_id'])) {
 				$output['picture'] = $this->picture_model->get($_SESSION['picture_id']);
 			} else {
 				$output['picture'] = $this->db->query('SELECT * FROM pictures ORDER BY RAND() LIMIT 1')->result_object()[0];
 			}
+			if(empty($output['picture'])){ redirect('misc/error/404'); return; }
 			$output['id'] = $output['picture']->id;
 			$_SESSION['picture_id'] = $output['id'];
 
 			if($mode == CHAIN_MODE){
-				$drawing_real = $this->db->query('SELECT * FROM drawings WHERE fk_picture = '.$output['picture']->id.' AND type = 2 AND deleted = 0 ORDER BY id DESC');
-				if(count($drawing_real) > 0){
+				$drawing_real = $this->db->query('SELECT * FROM drawings WHERE fk_picture = ? AND type = 2 AND deleted = 0 ORDER BY id DESC', array((int)$output['picture']->id));
+				if($drawing_real->num_rows() > 0){
 					$output['picture'] = $drawing_real->result_object()[0];
 				} else {
 					$output['picture'] = $this->picture_model->get($_SESSION['picture_id']);
