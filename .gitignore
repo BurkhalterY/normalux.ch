@@ -34,5 +34,6 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 #burkhalter_y
 application/config/config.php
 application/config/database.php
-medias/
+medias/*
+!medias/.htaccess
 .editorconfig

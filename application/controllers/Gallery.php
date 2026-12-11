@@ -8,6 +8,9 @@ class Gallery extends MY_Controller {
 	}
 
 	public function index($mode = NORMAL_MODE, $picture = 0, $page = 1) {
+		$mode = (int)$mode;
+		$picture = (int)$picture;
+		$page = max(1, (int)$page);
 		$output['title'] = $this->lang->line('gallery');
 		$output['mode'] = $mode;
 		$output['picture_id'] = $picture;
@@ -16,6 +19,7 @@ class Gallery extends MY_Controller {
 		if($picture != 0){
 			$where .= ' AND fk_picture = '.$picture;
 			$pic = $this->picture_model->get($picture);
+			if(is_null($pic)){ redirect('misc/error/404'); return; }
 			$output['title'] .= ' '.$this->lang->line('of').' '.$pic->title;
 		}
 		if($mode != 0){
@@ -39,6 +43,7 @@ class Gallery extends MY_Controller {
 	}
 
 	public function details($id){
+		$id = (int)$id;
 		$output['drawing'] = $this->drawing_model->with('picture')->with_deleted()->get($id);
 		if(is_null($output['drawing'])){ redirect('misc/error/404'); return; }
 		$output['drawing']->mode = $this->drawing_model->get_mode_name($output['drawing']->type, TRUE);
@@ -57,19 +62,22 @@ class Gallery extends MY_Controller {
 	}
 
 	public function like($id){
-		if($this->vote_model->count_by('ip="'.$_SERVER['REMOTE_ADDR'].'" AND fk_drawing='.$id) == 0){
+		$id = (int)$id;
+		$where = array('ip' => $_SERVER['REMOTE_ADDR'], 'fk_drawing' => $id);
+		if($this->vote_model->count_by($where) == 0){
 			$req = array(
 				'ip' => $_SERVER['REMOTE_ADDR'],
 				'fk_drawing' => $id
 			);
 			$this->vote_model->insert($req);
 		} else {
-			$this->vote_model->delete_by('ip="'.$_SERVER['REMOTE_ADDR'].'" AND fk_drawing='.$id);
+			$this->vote_model->delete_by($where);
 		}
 		redirect('gallery/details/'.$id);
 	}
 
 	public function comment($id){
+		$id = (int)$id;
 		if(!empty($_POST['pseudo']) && !empty($_POST['message'])) {
 			$_SESSION['pseudo'] = htmlspecialchars($_POST['pseudo']);
 			$req = array(
@@ -84,10 +92,12 @@ class Gallery extends MY_Controller {
 	}
 
 	public function replay($id){
+		$id = (int)$id;
 		$output['title'] = $this->lang->line('live_replay');
 		$output['drawing'] = $this->drawing_model->with('picture')->with_deleted()->get($id);
+		if(is_null($output['drawing'])){ redirect('misc/error/404'); return; }
 		if($output['drawing']->type == CHAIN_MODE){
-			$output['drawing']->picture = $this->db->query('SELECT * FROM drawings WHERE fk_picture = '.$output['drawing']->picture->id.' AND type = 2 AND id < '.$id.' AND deleted = 0 ORDER BY id DESC')->result_object()[0];
+			$output['drawing']->picture = $this->db->query('SELECT * FROM drawings WHERE fk_picture = ? AND type = 2 AND id < ? AND deleted = 0 ORDER BY id DESC', array((int)$output['drawing']->picture->id, $id))->result_object()[0];
 		}
 
 		if(new DateTime($output['drawing']->date_drawing) < new DateTime('2019-07-01 00:00:00')){

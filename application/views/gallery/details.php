@@ -58,8 +58,8 @@
 					<?php if(!$comment->deleted){ ?><a href="javascript:deleteComment(<?=$comment->id?>)" class="text-red"><?=$this->lang->line('delete')?></a><?php }
 										else { ?><a href="javascript:undeleteComment(<?=$comment->id?>)" class="text-green"><?=$this->lang->line('undelete')?></a><?php } ?>
 				<?php } ?>
-				<h3><?=$comment->pseudo?></h3>
-				<p><?=$comment->message?></p>
+				<h3><?=html_escape($comment->pseudo)?></h3>
+				<p><?=html_escape($comment->message)?></p>
 			</div>
 		<?php } ?>
 
